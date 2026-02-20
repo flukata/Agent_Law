@@ -1,5 +1,4 @@
 # Historical Court – ระบบ Multi-Agent ด้วย Google ADK
-
 1. ภาพรวมของโครงงาน (Project Overview)
 
 โครงงาน Historical Court เป็นระบบ Multi-Agent ที่พัฒนาด้วย Google ADK เพื่อจำลอง “ศาลประวัติศาสตร์” สำหรับวิเคราะห์บุคคลหรือเหตุการณ์ทางประวัติศาสตร์จากมุมมองที่แตกต่างกัน
@@ -137,3 +136,32 @@ neg_data.        ข้อมูลด้านลบ
 	•	การสร้างรายงานผลลัพธ์ที่เป็นกลาง
 
 
+# โครงสร้างหลัก
+
+	root_agent
+	  → historical_court (SequentialAgent)
+	      → trial_loop (LoopAgent)
+	          → investigation_team (ParallelAgent)
+	              → admirer (ข้อมูลด้านบวก)
+	              → critic (ข้อมูลด้านลบ)
+	          → judge (ตรวจความสมดุล)
+	      → verdict_writer (เขียนรายงาน)
+
+ลำดับการทำงาน
+1.root_agent
+	รับหัวข้อจากผู้ใช้
+	เก็บใน state: topic
+
+2.investigation_team (Parallel)
+	admirer ค้นหา {topic} achievements / reforms / legacy positive → เก็บใน pos_data
+	critic ค้นหา {topic} controversy / criticism / failures → เก็บใน neg_data
+
+3.judge
+	ตรวจว่า pos_data และ neg_data มีอย่างน้อย 3 ประเด็นต่อฝั่ง
+	ถ้าไม่พอ → วน Loop ต่อ
+	ถ้าสมดุล → เรียก exit_loop
+
+4.verdict_writer
+	เขียนรายงานแบบเป็นกลาง
+	ใช้ข้อมูลจาก pos_data และ neg_data
+	บันทึกไฟล์ด้วย write_file
